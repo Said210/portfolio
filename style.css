@@ -1,100 +1,131 @@
-@keyframes blob {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(20px, -30px) scale(1.1); }
-  50% { transform: translate(-20px, 20px) scale(0.9); }
-  75% { transform: translate(20px, 40px) scale(1.05); }
+:root {
+  --bg: #fff;
+  --text: #161616;
+  --muted: #666;
+  --line: #e2e2e2;
+  --accent: #2340e8;
 }
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141414;
+    --text: #ededed;
+    --muted: #9b9b9b;
+    --line: #2e2e2e;
+    --accent: #93a5ff;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
-.animate-blob {
-  animation: blob 7s infinite ease-in-out;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.55 "Schibsted Grotesk", system-ui, sans-serif;
 }
 
-.animation-delay-2000 {
-  animation-delay: 2s;
+a { color: inherit; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+
+header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 28px 0; }
+header a { text-decoration: none; }
+.name { font-weight: 600; }
+nav { display: flex; gap: 24px; color: var(--muted); }
+
+.intro { padding: clamp(56px, 11vw, 120px) 0 clamp(56px, 9vw, 104px); }
+
+h1 {
+  max-width: 19em;
+  font-size: clamp(30px, 5vw, 52px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
 }
 
-.animation-delay-4000 {
-  animation-delay: 4s;
-}
+/* Room for the longest sample, so the page never jumps while sampling. */
+.js h1 { min-height: 3.42em; }
+h1 .odd { color: var(--accent); }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s ease-out forwards;
-}
-
-.animation-delay-300 {
-  animation-delay: 0.3s;
-}
-
-.animation-delay-600 {
-  animation-delay: 0.6s;
-}
-
-.animation-delay-900 {
-  animation-delay: 0.9s;
-}
-
-.animation-delay-1200 {
-  animation-delay: 1.2s;
-}
-
-.btn-primary {
-  display: inline-flex;
+.sampler {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 0.75rem 1.5rem;
-  background-color: #00A3FF;
-  color: white;
-  font-weight: 500;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
-  transition: all 300ms;
+  gap: 12px 20px;
+  margin-top: 32px;
+}
+.sampler[hidden] { display: none; }
+.sampler output { display: inline-block; min-width: 1.6em; }
+.sampler button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.sampler button:hover { color: var(--accent); }
+.sampler button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+
+/* The track is the scale: flat where the headline is sensible, wild where it isn't.
+   The real range input sits on top, invisible, so keyboard and touch still work. */
+.wave { position: relative; width: 320px; }
+.wave svg { display: block; width: 100%; overflow: visible; }
+.wave path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; opacity: 0.45; }
+.wave .done { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+.wave circle { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
+.wave input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; }
+.wave input:active { cursor: grabbing; }
+.wave:hover circle, .wave:focus-within circle { r: 8px; }
+.wave:has(:focus-visible) circle { stroke: var(--text); stroke-width: 2; }
+
+section {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px 32px;
+  padding: 32px 0 72px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 16px;
 }
 
-.btn-primary:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-  background-color: #0096FF;
-  transform: scale(1.05);
+h2 { color: var(--muted); font-size: 17px; font-weight: 400; }
+h3 { font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+
+.rows { display: grid; gap: 40px; list-style: none; }
+.rows p, .prose p { max-width: 34em; }
+.rows h3 + p { margin-top: 4px; }
+.jobs li { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em; gap: 4px 32px; }
+.jobs .when { order: 2; text-align: right; }
+.when, .role { color: var(--muted); }
+.role { margin-bottom: 8px; }
+.prose { display: grid; gap: 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 21px; }
+
+figure { margin: 0 0 72px 232px; }
+figure img { display: block; width: 100%; height: auto; border-radius: 6px; }
+figcaption { margin-top: 12px; color: var(--muted); }
+
+@media (max-width: 720px) {
+  section { grid-template-columns: minmax(0, 1fr); padding: 24px 0 56px; }
+  figure { margin-left: 0; }
+  .jobs li { grid-template-columns: minmax(0, 1fr); }
+  .jobs .when { order: 0; text-align: left; }
+  .sampler label { flex-basis: 100%; }
+  .wave { flex: 1; min-width: 0; }
 }
 
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.75rem 1.5rem;
-  background-color: transparent;
-  color: white;
-  font-weight: 500;
-  border-radius: 0.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  transition: all 300ms;
+@media (max-width: 480px) {
+  .js h1 { min-height: 6.84em; }
 }
 
-.btn-secondary:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: scale(1.05);
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
-
-.hero-gradient {
-  background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-}
-
-.skill-tag {
-  padding: 0.5rem 1rem;
-  background-color: #f1f5f9;
-  color: #334155;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-} 

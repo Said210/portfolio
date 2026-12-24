@@ -1,435 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Diego S. Pelaez - Software Engineer & AI Innovator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
-        
-        .job-card ul { margin-left: 1.5rem; }
-
-        .hero-gradient {
-            background: linear-gradient(135deg, #1a2942 0%, #17203a 100%);
-        }
-        .skill-tag {
-            @apply px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-sm font-medium;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diego S. Pelaez, senior software engineer</title>
+  <meta name="description" content="Senior software engineer in Mexico City. Rails backends, data pipelines and a lot of experiments with AI.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://pelaez.app/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
 </head>
-<body class="bg-slate-50 text-gray-800 font-sans">
-    <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div class="container mx-auto px-6 py-4">
-            <div class="flex justify-between items-center">
-                <a href="#hero" class="text-xl font-bold bg-gradient-to-r from-fuchsia-600 to-pink-600 bg-clip-text text-transparent">
-                    pelaez.com.mx
-                </a>
-                
-                <div class="hidden md:flex space-x-8">
-                    <a href="#about" class="text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">About</a>
-                    <a href="#ai-quick-wins" class="text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Projects</a>
-                    <a href="#experience" class="text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Experience</a>
-                    <a href="#skills" class="text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Skills</a>
-                    <a href="#contact" class="text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Contact</a>
-                </div>
-                
-                <button class="md:hidden text-slate-700 focus:outline-none" id="mobile-menu-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-            </div>
-            
-            <div class="md:hidden mt-4 pb-4 space-y-4 border-t border-slate-200 pt-4 hidden" id="mobile-menu">
-                <a href="#about" class="block text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">About</a>
-                <a href="#ai-quick-wins" class="block text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Projects</a>
-                <a href="#experience" class="block text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Experience</a>
-                <a href="#skills" class="block text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Skills</a>
-                <a href="#contact" class="block text-sm font-medium transition-all duration-300 hover:text-fuchsia-600">Contact</a>
-            </div>
-        </div>
+<body>
+  <header>
+    <a class="name" href="/">Diego S. Pelaez</a>
+    <nav aria-label="Main">
+      <a href="#experiments">Experiments</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
     </nav>
+  </header>
 
-    <section id="hero" class="relative pt-40 md:pt-16 flex items-center overflow-hidden bg-[#1B2333] h-auto md:h-[45vh] min-h-[600px] px-6">
-      <div class="absolute inset-0 bg-gradient-to-br from-[#1B2333] via-[#1B2333] to-[#1B2333] z-0">
-          <div class="absolute inset-0 opacity-40 mix-blend-overlay bg-[radial-gradient(circle_at_50%_50%,_rgba(255,255,255,0.1),_rgba(255,255,255,0))]"></div>
-      </div>
-      
-      <div class="container mx-auto relative z-20"> 
-          <div class="flex flex-col md:flex-row items-center justify-between gap-8">
-              <div class="mx-auto text-center md:w-1/2 md:text-left md:mx-0" style="margin-top: -100px;">
-                  <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
-                      Diego S. Pelaez
-                  </h1>
-                  <div class="bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 inline-block mb-4">
-                      <p class="text-white/90 font-medium text-sm md:text-base">
-                          Senior Software Engineer <span class="mx-2">•</span> AI Curious Guy
-                      </p>
-                  </div>
-                  <p class="text-white/80 text-base md:text-lg mb-8 max-w-xl mx-auto md:mx-0">
-                      <strong>Crafting smart digital experiences and driving innovation.</strong> <br> 
-                      I just love the smell of coffee and approved MRs in the morning!
-                  </p>
-                  
-                  <div class="flex flex-wrap justify-center md:justify-start gap-4 mb-8 md:mb-0">
-                      <a href="#ai-quick-wins" class="inline-block px-6 py-3 bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white font-medium rounded-full hover:from-fuchsia-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl">
-                          View Projects
-                      </a>
-                      <a href="#contact" class="inline-block px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-medium rounded-full hover:bg-white/20 transition-all duration-300 border border-white/20">
-                          Let's Connect
-                      </a>
-                  </div>
-              </div>
-
-              <div class="w-full md:w-1/2 relative z-10">
-                  <div class="relative flex justify-center items-end h-[40vh] md:h-[42vh]">
-                      <img 
-                          src="/images/me-2.png" 
-                          alt="Diego S. Pelaez" 
-                          class="h-full w-auto object-contain object-bottom max-h-[500px]"
-                      >
-                  </div>
-              </div>
-          </div>
-      </div>
-
-      <div class="absolute bottom-0 left-0 w-full z-30">
-          <svg 
-              viewBox="0 0 1440 320" 
-              class="relative block w-full" 
-              preserveAspectRatio="none" 
-              style="height: 12vw; min-height: 100px; max-height: 150px;"
-          >
-              <path 
-                  fill="#ffffff" 
-                  fill-opacity="1" 
-                  d="M0,32L48,37.3C96,43,192,53,288,80C384,107,480,149,576,154.7C672,160,768,128,864,112C960,96,1056,96,1152,106.7C1248,117,1344,139,1392,149.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-              ></path>
+  <main>
+    <div class="intro">
+      <h1>I’m a senior software engineer.<br>I build <span data-slot="0">Rails backends</span>, <span data-slot="1">data pipelines</span> and <span data-slot="2">the occasional party game</span>.</h1>
+      <form class="sampler" hidden>
+        <label for="temperature">Temperature <output id="reading" for="temperature">0.2</output></label>
+        <div class="wave">
+          <svg viewBox="0 0 320 48" aria-hidden="true">
+            <path class="rest"/>
+            <path class="done"/>
+            <circle r="6"/>
           </svg>
+          <input id="temperature" type="range" min="0.2" max="3" step="0.1" value="0.2">
+        </div>
+        <button type="submit">Resample</button>
+      </form>
+    </div>
+
+    <section id="experiments">
+      <h2>Experiments</h2>
+      <ul class="rows">
+        <li>
+          <h3><a href="https://quiz.pelaez.app">Friends Quiz</a></h3>
+          <p>A live quiz for a room full of people. One screen hosts, everyone answers from their phone. In Spanish.</p>
+        </li>
+        <li>
+          <h3>Optibot</h3>
+          <p>A talking AI avatar for an optician. You ask out loud, it answers out loud, with a face.</p>
+        </li>
+        <li>
+          <h3><a href="https://piano.pelaez.app">ezPiano</a></h3>
+          <p>A piano trainer that listens through the microphone and waits for you to find the right note.</p>
+        </li>
+        <li>
+          <h3>Tello controller</h3>
+          <p>Flies a small drone from the browser with WASD and live video. The emergency stop was not optional.</p>
+        </li>
+        <li>
+          <h3><a href="https://cards-agains-humanity-generator.vercel.app">Retros Against Humanity</a></h3>
+          <p>Makes printable prompt cards for team retrospectives that would otherwise be silent.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <ol class="rows jobs">
+        <li>
+          <p class="when">2024 to now</p>
+          <div>
+            <h3>BetterCloud</h3>
+            <p class="role">Senior Software Engineer</p>
+            <p>Helped ship the Chrome extension that shows IT teams which apps people really use. Cut an ETL sync from 500 seconds to 50. Joined as Full Stack Engineer 3, promoted in 2026.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">2024</p>
+          <div>
+            <h3>Blend</h3>
+            <p class="role">Software Engineer</p>
+            <p>Made the spec suite more reliable and supported the move from Twilio Video to Zoom Video.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">2022 to 2024</p>
+          <div>
+            <h3>Info-Tech Research Group</h3>
+            <p class="role">Full Stack Developer</p>
+            <p>Built customer features with Stimulus and Tailwind, fixed N+1 queries in Rails, tuned the PostgreSQL warehouse behind our ETL, and generated PDF reports with Node.js.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">2019 to 2022</p>
+          <div>
+            <h3>Perfume Gallery</h3>
+            <p class="role">Manager, New Projects</p>
+            <p>Started as senior full stack developer. Led the migration to Shopify, which raised conversion 50% year over year, and built a sales and inventory system that cut operating costs 20%.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">2016 to 2018</p>
+          <div>
+            <h3>OptiExpress</h3>
+            <p class="role">Full Stack Developer</p>
+            <p>Built the web point of sale the stores run on, with inventory tracking and staff and store reporting.</p>
+          </div>
+        </li>
+        <li>
+          <p class="when">2015 to 2016</p>
+          <div>
+            <h3>Cloro Apps</h3>
+            <p class="role">Back End Developer</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <div class="prose">
+        <p>I’ve been writing software for a living since 2015, mostly Ruby on Rails, Node.js, React and PostgreSQL. I like code that still makes sense to whoever has to maintain it at 2 AM.</p>
+        <p>Lately I test ideas by building them with AI, to see what it’s good at and where it falls over. An agent wrote most of this page. I sent it back until it stopped looking like an agent wrote it.</p>
+        <p>Away from work it’s food and long YouTube essays. I’ve watched countless carpentry videos and still can’t build a table. AI hasn’t helped with that one.</p>
       </div>
     </section>
 
-    <section id="about" class="py-16 md:py-24 px-6 bg-white relative">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex flex-col lg:flex-row items-start gap-12">
-                <div class="lg:w-1/3 lg:sticky lg:top-24">
-                    <h2 class="text-3xl md:text-4xl font-bold mb-6 text-slate-800">About Me</h2>
-                    <div class="h-1 w-20 bg-[#00A3FF] rounded-full mb-6"></div>
-                    <p class="text-base md:text-lg text-slate-600 mb-8">
-                        Building solutions that actually make sense (and hopefully work on the first try).
-                    </p>
-                    <div class="flex flex-wrap gap-4">
-                        <div class="flex items-center gap-2 text-slate-700">
-                            <span class="w-3 h-3 bg-[#00A3FF] rounded-full"></span>
-                            <span>8+ years crafting code</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-slate-700">
-                            <span class="w-3 h-3 bg-[#00A3FF] rounded-full"></span>
-                            <span>Always curious</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-slate-700">
-                            <span class="w-3 h-3 bg-[#00A3FF] rounded-full"></span>
-                            <span>Professional coffee consumer</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="lg:w-2/3 space-y-6 md:space-y-8">
-                    <div class="bg-gradient-to-br from-slate-50 to-white rounded-xl md:rounded-2xl p-6 md:p-8 shadow-sm border border-slate-100">
-                        <div class="flex items-start gap-4">
-                            <div class="w-10 md:w-12 h-10 md:h-12 bg-[#00A3FF]/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                                <span class="text-xl md:text-2xl">👋</span>
-                            </div>
-                            <div>
-                                <h3 class="text-lg md:text-xl font-semibold text-slate-800 mb-3 md:mb-4">Hey there!</h3>
-                                <p class="text-slate-600 leading-relaxed">
-                                    I'm Diego, a Senior Software Engineer who gets genuinely excited about solving complex problems and creating tech that doesn't make people want to throw their computers out the window. With 8+ years of building things that (usually) work, I've learned that the best code is the kind that makes sense to the person who has to maintain it at 2 AM.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-slate-50 to-white rounded-2xl p-8 shadow-sm border border-slate-100">
-                        <div class="flex items-start gap-4 mb-6">
-                            <div class="w-12 h-12 bg-[#00A3FF]/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                                <span class="text-2xl">🚀</span>
-                            </div>
-                            <div>
-                                <h3 class="text-xl font-semibold text-slate-800 mb-4">My Approach</h3>
-                                <p class="text-slate-600 leading-relaxed">
-                                    I'm constantly experimenting with new technologies and testing different ideas - it's how I discover the next great book to dive into or the perfect tool for the job. Whether it's building scalable systems or exploring AI possibilities, I believe in getting my hands dirty and seeing what actually works in the real world.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-slate-50 to-white rounded-2xl p-8 shadow-sm border border-slate-100">
-                        <div class="flex items-start gap-4 mb-6">
-                            <div class="w-12 h-12 bg-[#00A3FF]/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                                <span class="text-2xl">💡</span>
-                            </div>
-                            <div>
-                                <h3 class="text-xl font-semibold text-slate-800 mb-4">Beyond the Screen</h3>
-                                <p class="text-slate-600 leading-relaxed">
-                                    I love to code for most of my day; the rest of the time is food and YouTube video essays on any topic that got me interested. And yes, after watching countless carpentry videos, I still can't build a table - but hey, at least I understand the theory behind mortise and tenon joints!
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <section id="contact">
+      <h2>Contact</h2>
+      <p class="links">
+        <a href="https://www.linkedin.com/in/diego-s-pelaez/">LinkedIn</a>
+        <a href="https://github.com/Said210">GitHub</a>
+      </p>
     </section>
 
-    <section id="ai-quick-wins" class="py-16 px-6 bg-slate-100">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-4xl font-bold text-center mb-4 text-slate-800">Built and Enhanced with AI</h2>
-            <p class="text-lg text-center text-slate-600 mb-12 max-w-2xl mx-auto">
-                When curiosity meets code and a sprinkle of artificial intelligence
-            </p>
-            <div class="relative max-w-2xl mx-auto shadow-xl rounded-lg">
-                <div id="slider-content" class="overflow-hidden relative rounded-lg">
-                    <div class="p-6 text-center text-gray-500">Loading Projects...</div>
-                </div>
-                <button id="prev-slide" aria-label="Previous slide" class="absolute top-1/2 left-0 ml-[-15px] md:ml-[-25px] transform -translate-y-1/2 bg-slate-700 text-white p-3 rounded-full shadow-md hover:bg-slate-800 transition-colors z-10">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                    </svg>
-                </button>
-                <button id="next-slide" aria-label="Next slide" class="absolute top-1/2 right-0 mr-[-15px] md:mr-[-25px] transform -translate-y-1/2 bg-slate-700 text-white p-3 rounded-full shadow-md hover:bg-slate-800 transition-colors z-10">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <section id="experience" class="py-16 px-6 bg-white">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-4xl font-bold text-center mb-12 text-slate-800">Experience</h2>
-            <div class="space-y-8">
-                <div class="job-card bg-white p-6 rounded-xl shadow-lg">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3">
-                        <h3 class="text-xl font-semibold text-sky-700">IC3 Software Engineer @ BetterCloud</h3>
-                        <span class="text-slate-500 text-sm">2024 - Present</span>
-                    </div>
-                    <ul class="list-disc space-y-2 text-slate-600 ml-6">
-                        <li>Worked on ETLs optimization, getting a sync from 500 secs to 10 secs.</li>
-                        <li>Worked on generating docs and context for the team on our integrations.</li>
-                    </ul>
-                </div>
-
-                <div class="job-card bg-white p-6 rounded-xl shadow-lg">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3">
-                        <h3 class="text-xl font-semibold text-sky-700">IC3 Software Engineer @ Blend</h3>
-                        <span class="text-slate-500 text-sm">2024 - 2024</span>
-                    </div>
-                    <ul class="list-disc space-y-2 text-slate-600 ml-6">
-                        <li>Enhanced spec suite reliability and product testing.</li>
-                        <li>Supported the migration from Twilio Video to Zoom Video.</li>
-                    </ul>
-                </div>
-
-                <div class="job-card bg-white p-6 rounded-xl shadow-lg">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3">
-                        <h3 class="text-xl font-semibold text-sky-700">Full Stack Developer @ InfoTech</h3>
-                        <span class="text-slate-500 text-sm">2022 - 2024</span>
-                    </div>
-                    <ul class="list-disc space-y-2 text-slate-600 ml-6">
-                        <li>Developed customer features with Stimulus JS and TailwindCSS </li>
-                        <li>Optimized rails queries with N+1 query issues and ETL processes </li>
-                        <li>Worked all around ETL processes, from data modeling to report generation.</li>
-                    </ul>
-                </div>
-
-                <div class="job-card bg-white p-6 rounded-xl shadow-lg">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3">
-                        <h3 class="text-xl font-semibold text-sky-700">Manager, New Projects @ PerfumeGallery</h3>
-                        <span class="text-slate-500 text-sm">2018 - 2022</span>
-                    </div>
-                    <ul class="list-disc space-y-2 text-slate-600 ml-6">
-                        <li>Led strategic system migration to Shopify, increasing conversion rates by 50% year-over-year </li>
-                        <li>Developed scalable sales and inventory management solution, reducing operational costs by 20% </li>
-                        <li>Managed and mentored a multidisciplinary engineering team </li>
-                    </ul>
-                </div>
-
-
-            </div>
-        </div>
-    </section>
-
-    <section id="skills" class="py-16 px-6 bg-white">
-        <div class="max-w-5xl mx-auto">
-            <h2 class="text-4xl font-bold text-center mb-4 text-slate-800">Skills & Superpowers</h2>
-            <p class="text-lg text-center text-slate-600 mb-12 max-w-2xl mx-auto">
-                The arsenal of tools and tricks I've picked up along the way.
-            </p>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-                <div class="bg-gradient-to-br from-fuchsia-50 to-pink-50 p-6 rounded-xl border border-fuchsia-100">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 bg-gradient-to-br from-fuchsia-500 to-pink-500 rounded-lg flex items-center justify-center text-white text-xl">
-                            🤖
-                        </div>
-                        <h3 class="text-xl font-bold ml-4 bg-gradient-to-r from-fuchsia-600 to-pink-600 bg-clip-text text-transparent">AI & Smart Stuff</h3>
-                    </div>
-                    <ul class="space-y-2 text-slate-700">
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-fuchsia-500 rounded-full mr-2"></span>
-                            Making GPT do useful things
-                        </li>
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-pink-500 rounded-full mr-2"></span>
-                            SuperQuick Wins
-                        </li>
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
-                            Custom AI that actually works
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="bg-gradient-to-br from-purple-50 to-indigo-50 p-6 rounded-xl border border-purple-100">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-lg flex items-center justify-center text-white text-xl">
-                            ⚡
-                        </div>
-                        <h3 class="text-xl font-bold ml-4 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">Backend Wizardry</h3>
-                    </div>
-                    <ul class="space-y-2 text-slate-700">
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
-                            Ruby on Rails (my old faithful)
-                        </li>
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-indigo-500 rounded-full mr-2"></span>
-                            Node.js & Express shenanigans
-                        </li>
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-                            APIs that don't break
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="bg-gradient-to-br from-rose-50 to-orange-50 p-6 rounded-xl border border-rose-100">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 bg-gradient-to-br from-rose-500 to-orange-500 rounded-lg flex items-center justify-center text-white text-xl">
-                            🎨
-                        </div>
-                        <h3 class="text-xl font-bold ml-4 bg-gradient-to-r from-rose-600 to-orange-600 bg-clip-text text-transparent">Frontend Fun</h3>
-                    </div>
-                    <ul class="space-y-2 text-slate-700">
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-rose-500 rounded-full mr-2"></span>
-                            React & Express mastery
-                        </li>
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>
-                            TypeScript
-                        </li>
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
-                            UX that doesn't make users cry
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
-                <h3 class="text-2xl font-bold text-center mb-8 bg-gradient-to-r from-fuchsia-600 to-pink-600 bg-clip-text text-transparent">
-                    The Unofficial Skill Meter 🎯
-                </h3>
-                <div class="space-y-6 max-w-2xl mx-auto">
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-slate-700 font-medium">Turning Coffee into Code</span>
-                            <span class="text-fuchsia-600 font-medium">98%</span>
-                        </div>
-                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-fuchsia-500 to-pink-500 rounded-full" style="width: 98%"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-slate-700 font-medium">Having Random Ideas for Innovation</span>
-                            <span class="text-fuchsia-600 font-medium">95%</span>
-                        </div>
-                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-fuchsia-500 to-pink-500 rounded-full" style="width: 95%"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-slate-700 font-medium">Making AI Sound Less Scary</span>
-                            <span class="text-fuchsia-600 font-medium">92%</span>
-                        </div>
-                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-fuchsia-500 to-pink-500 rounded-full" style="width: 92%"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-slate-700 font-medium">Finding the Best Way to Do Things</span>
-                            <span class="text-fuchsia-600 font-medium">94%</span>
-                        </div>
-                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-fuchsia-500 to-pink-500 rounded-full" style="width: 94%"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-slate-700 font-medium">Explaining Tech to Non-Tech People</span>
-                            <span class="text-fuchsia-600 font-medium">90%</span>
-                        </div>
-                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-fuchsia-500 to-pink-500 rounded-full" style="width: 90%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer id="contact" class="py-16 px-6 bg-slate-800 text-slate-300 text-center">
-        <div class="max-w-lg mx-auto">
-            <h2 class="text-3xl font-bold text-white mb-6">Let's Connect</h2>
-            <div class="flex justify-center space-x-6 mb-8">
-                <a href="https://www.linkedin.com/in/diego-s-pelaez/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 transition-colors text-lg">LinkedIn</a>
-                <a href="https://github.com/Said210/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 transition-colors text-lg">GitHub</a>
-                <a href="mailto:diego@pelaez.com.mx" class="text-sky-400 hover:text-sky-300 transition-colors text-lg">diego@pelaez.com.mx</a>
-            </div>
-            <p class="text-sm text-slate-500">&copy; <span id="currentYear"></span> Diego S. Pelaez</p>
-        </div>
-    </footer>
-
-    <script type="module" src="/src/main.js"></script>
-    <script>
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
-        
-        // Mobile menu toggle
-        const mobileMenuButton = document.getElementById('mobile-menu-button');
-        const mobileMenu = document.getElementById('mobile-menu');
-        
-        mobileMenuButton.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-            const isOpen = !mobileMenu.classList.contains('hidden');
-            
-            mobileMenuButton.innerHTML = isOpen 
-                ? '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>'
-                : '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>';
-        });
-    </script>
+    <figure>
+      <img src="/images/possum.jpg" width="1520" height="1013" loading="lazy" alt="AI-generated photo of an opossum in reading glasses, caught typing on a laptop at night.">
+      <figcaption>The reviewer agent. Loop 14, still requesting changes.</figcaption>
+    </figure>
+  </main>
+  <script type="module" src="/src/sampler.js"></script>
 </body>
 </html>
