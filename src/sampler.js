@@ -1,3 +1,5 @@
+import { EDGE, setHeat, shake, startField } from './field.js'
+
 // Each headline slot is a tiny next-phrase distribution: [phrase, weight].
 // The first option is the plain answer; higher temperatures flatten the odds.
 const SLOTS = [
@@ -10,17 +12,17 @@ const SLOTS = [
   ],
   [
     ['data pipelines', 4],
-    ['talking avatars', 2],
+    ['plan-to-deploy agents', 2.2],
     ['evals for the evals', 1.8],
-    ['prompts with manners', 1.4],
-    ['a swarm of interns', 1.2],
+    ['cheat-proof tests', 1.6],
+    ['self-shipping specs', 1.2],
   ],
   [
     ['the occasional party game', 4],
     ['a possum in the loop', 2.2],
-    ['a dashboard nobody opens', 1.8],
+    ['CI that fixes itself', 1.8],
     ['a pager for the agents', 1.6],
-    ['whatever is funny at 1 AM', 1.2],
+    ['whatever is funny at 1 AM', 1.2],
   ],
 ]
 
@@ -31,57 +33,23 @@ const samplePhrase = (options, temperature) => {
   return Math.max(index, 0)
 }
 
+const MOODS = [
+  [0.7, 'sensible'],
+  [1.4, 'curious'],
+  [2.4, 'loose'],
+  [Infinity, 'feral'],
+]
+
 const form = document.querySelector('.sampler')
 const slider = document.getElementById('temperature')
 const reading = document.getElementById('reading')
+const mood = document.getElementById('mood')
 const slotElements = [...document.querySelectorAll('[data-slot]')]
-const restPath = document.querySelector('.wave .rest')
-const donePath = document.querySelector('.wave .done')
-const dot = document.querySelector('.wave circle')
+const field = document.querySelector('.field')
 
-const START = 8
-const END = 312
-const MIDDLE = 24
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-
-let phase = 0
-let speed = 0
-let frame = null
-
-const waveY = (x) => {
-  const progress = (x - START) / (END - START)
-  const wiggle = Math.sin(x * 0.16 + phase) * 0.6 + Math.sin(x * 0.37 - phase * 1.7) * 0.4
-  return MIDDLE + progress ** 1.8 * 20 * wiggle
-}
-
-const wavePath = (from, to) => {
-  const points = []
-  for (let x = from; x < to; x += 2) points.push(x)
-  points.push(to)
-  return `M${points.map((x) => `${x.toFixed(1)} ${waveY(x).toFixed(1)}`).join('L')}`
-}
-
-const drawWave = () => {
-  const progress = (slider.value - slider.min) / (slider.max - slider.min)
-  const x = START + progress * (END - START)
-  donePath.setAttribute('d', wavePath(START, x))
-  restPath.setAttribute('d', wavePath(x, END))
-  dot.setAttribute('cx', x)
-  dot.setAttribute('cy', waveY(x))
-}
-
-const settle = () => {
-  phase += speed
-  speed *= 0.94
-  drawWave()
-  frame = speed > 0.003 ? requestAnimationFrame(settle) : null
-}
-
-const stirWave = () => {
-  if (reducedMotion.matches) return drawWave()
-  speed = 0.22
-  frame ??= requestAnimationFrame(settle)
-}
+const MIN = Number(slider.min)
+const MAX = Number(slider.max)
+const progress = () => (slider.value - MIN) / (MAX - MIN)
 
 const resample = () => {
   const temperature = Number(slider.value)
@@ -91,16 +59,53 @@ const resample = () => {
     slotElements[slot].classList.toggle('odd', picked !== 0)
   })
   reading.textContent = temperature.toFixed(1)
-  stirWave()
+  mood.textContent = MOODS.find(([limit]) => temperature < limit)[1]
+  setHeat(progress())
 }
+
+const setTemperature = (value) => {
+  const previous = slider.value
+  slider.value = value // the input rounds and clamps it
+  if (slider.value !== previous) resample()
+}
+
+// iOS only lets you drag a range input by its thumb, so the strip handles pointers itself.
+const followPointer = (event) => {
+  const { left, width } = field.getBoundingClientRect()
+  setTemperature(MIN + ((event.clientX - left - EDGE) / (width - EDGE * 2)) * (MAX - MIN))
+}
+
+// A finger may be starting a scroll, so touch waits for a sideways move or a tap.
+let start = null
+let dragging = false
+
+field.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return
+  field.setPointerCapture(event.pointerId)
+  start = { x: event.clientX, y: event.clientY }
+  dragging = event.pointerType !== 'touch'
+  if (dragging) followPointer(event)
+})
+field.addEventListener('pointermove', (event) => {
+  if (!start) return
+  const across = Math.abs(event.clientX - start.x)
+  dragging ||= across > 4 && across > Math.abs(event.clientY - start.y)
+  if (dragging) followPointer(event)
+})
+field.addEventListener('pointerup', (event) => {
+  if (start) followPointer(event)
+  start = null
+})
+field.addEventListener('pointercancel', () => (start = null))
 
 slider.addEventListener('input', resample)
 form.addEventListener('submit', (event) => {
   event.preventDefault()
   resample()
+  shake()
 })
 
 document.documentElement.classList.add('js')
-slider.value = '0.2' // browsers restore the old position on reload
+slider.value = MIN // browsers restore the old position on reload
 form.hidden = false
-drawWave()
+startField(field.querySelector('canvas'))

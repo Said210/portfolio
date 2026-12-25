@@ -52,17 +52,22 @@ h1 {
 .js h1 { min-height: 3.42em; }
 h1 .odd { color: var(--accent); }
 
-.sampler {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  margin-top: 32px;
-}
+.sampler { max-width: 560px; margin-top: 32px; }
 .sampler[hidden] { display: none; }
-.sampler output { display: inline-block; min-width: 1.6em; }
+
+.gauge { display: flex; align-items: baseline; gap: 12px; color: var(--muted); }
+.gauge output { min-width: 1.5em; color: var(--text); font-size: 32px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+#mood { color: var(--accent); }
+
+/* Drag anywhere on the strip; vertical swipes still scroll the page.
+   The real range input stays for keyboards and screen readers. */
+.field { position: relative; height: 88px; margin: 12px 0 8px; border-radius: 4px; touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.field canvas { position: absolute; top: -14px; left: -14px; width: calc(100% + 28px); height: calc(100% + 28px); }
+.field input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.field:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+
 .sampler button {
-  padding: 4px 0;
+  padding: 10px 0;
   border: 0;
   background: none;
   color: var(--muted);
@@ -75,17 +80,7 @@ h1 .odd { color: var(--accent); }
 .sampler button:hover { color: var(--accent); }
 .sampler button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 
-/* The track is the scale: flat where the headline is sensible, wild where it isn't.
-   The real range input sits on top, invisible, so keyboard and touch still work. */
-.wave { position: relative; width: 320px; }
-.wave svg { display: block; width: 100%; overflow: visible; }
-.wave path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; opacity: 0.45; }
-.wave .done { stroke: var(--accent); stroke-width: 2; opacity: 1; }
-.wave circle { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
-.wave input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; }
-.wave input:active { cursor: grabbing; }
-.wave:hover circle, .wave:focus-within circle { r: 8px; }
-.wave:has(:focus-visible) circle { stroke: var(--text); stroke-width: 2; }
+.drift { position: fixed; top: 0; left: 0; z-index: -1; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; }
 
 section {
   display: grid;
@@ -118,8 +113,6 @@ figcaption { margin-top: 12px; color: var(--muted); }
   figure { margin-left: 0; }
   .jobs li { grid-template-columns: minmax(0, 1fr); }
   .jobs .when { order: 0; text-align: left; }
-  .sampler label { flex-basis: 100%; }
-  .wave { flex: 1; min-width: 0; }
 }
 
 @media (max-width: 480px) {

@@ -27,14 +27,14 @@
     <div class="intro">
       <h1>I’m a senior software engineer.<br>I build <span data-slot="0">Rails backends</span>, <span data-slot="1">data pipelines</span> and <span data-slot="2">the occasional party game</span>.</h1>
       <form class="sampler" hidden>
-        <label for="temperature">Temperature <output id="reading" for="temperature">0.2</output></label>
-        <div class="wave">
-          <svg viewBox="0 0 320 48" aria-hidden="true">
-            <path class="rest"/>
-            <path class="done"/>
-            <circle r="6"/>
-          </svg>
-          <input id="temperature" type="range" min="0.2" max="3" step="0.1" value="0.2">
+        <p class="gauge">
+          <label for="temperature">Temperature</label>
+          <output id="reading" for="temperature">0.2</output>
+          <span id="mood">sensible</span>
+        </p>
+        <div class="field">
+          <canvas aria-hidden="true"></canvas>
+          <input id="temperature" type="range" min="0.2" max="3" step="0.1" value="0.2" aria-describedby="mood">
         </div>
         <button type="submit">Resample</button>
       </form>
@@ -142,5 +142,6 @@
     </figure>
   </main>
   <script type="module" src="/src/sampler.js"></script>
+  <script type="module" src="/src/drift.js"></script>
 </body>
 </html>
