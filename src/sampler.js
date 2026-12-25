@@ -26,6 +26,32 @@ const SLOTS = [
   ],
 ]
 
+// Past this temperature the model has lost it: loops, bad ideas, then the possum.
+const FERAL_FROM = 2.4
+const FERAL_SLOTS = [
+  [
+    ['loops reviewing loops', 1],
+    ['a 40-agent standup', 1],
+    ['an infinite LGTM loop', 1],
+    ['agents that unionized', 1],
+    ['self-reviewing reviews', 1],
+  ],
+  [
+    ['AGI in a trench coat', 1],
+    ['vibes-driven dev', 1],
+    ['evals grading evals', 1],
+    ['a swarm on espresso', 1],
+    ['tests in prod only', 1],
+  ],
+  [
+    ['a possum on call', 1],
+    ['a possum with merge rights', 1],
+    ['the possum that ate prod', 1],
+    ['a possum reviewing itself', 1],
+    ['one possum, 10x', 1],
+  ],
+]
+
 const samplePhrase = (options, temperature) => {
   const weights = options.map(([, weight]) => Math.exp(weight / temperature))
   let remaining = Math.random() * weights.reduce((sum, weight) => sum + weight, 0)
@@ -36,7 +62,7 @@ const samplePhrase = (options, temperature) => {
 const MOODS = [
   [0.7, 'sensible'],
   [1.4, 'curious'],
-  [2.4, 'loose'],
+  [FERAL_FROM, 'loose'],
   [Infinity, 'feral'],
 ]
 
@@ -53,10 +79,12 @@ const progress = () => (slider.value - MIN) / (MAX - MIN)
 
 const resample = () => {
   const temperature = Number(slider.value)
-  SLOTS.forEach((options, slot) => {
+  const isFeral = temperature >= FERAL_FROM
+  const slots = isFeral ? FERAL_SLOTS : SLOTS
+  slots.forEach((options, slot) => {
     const picked = samplePhrase(options, temperature)
     slotElements[slot].textContent = options[picked][0]
-    slotElements[slot].classList.toggle('odd', picked !== 0)
+    slotElements[slot].classList.toggle('odd', isFeral || picked !== 0)
   })
   reading.textContent = temperature.toFixed(1)
   mood.textContent = MOODS.find(([limit]) => temperature < limit)[1]

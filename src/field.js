@@ -3,6 +3,7 @@ export const EDGE = 8
 
 const SPACING = 13
 const MARGIN = 14 // room outside the strip for dots that wander
+const RADIUS = { rest: 1.7, lit: 2.5, handle: 4.6 }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const darkMode = matchMedia('(prefers-color-scheme: dark)')
 
@@ -18,12 +19,13 @@ let jolt = 0 // short kick on load and on resample
 let visible = true
 let frame = null
 
-// Shared with the background drift, so the whole page warms up together.
-export const currentHeat = () => heat
-
 const readColors = () => {
   const styles = getComputedStyle(document.documentElement)
-  colors = { lit: styles.getPropertyValue('--accent'), rest: styles.getPropertyValue('--muted') }
+  colors = {
+    rest: styles.getPropertyValue('--muted'),
+    lit: styles.getPropertyValue('--accent'),
+    handle: styles.getPropertyValue('--text'),
+  }
 }
 
 const layOut = () => {
@@ -57,17 +59,21 @@ const draw = (time) => {
   const looseness = heat ** 1.4 * SPACING * 1.25 + jolt * 7
   context.clearRect(-MARGIN, -MARGIN, width + MARGIN * 2, height + MARGIN * 2)
 
-  for (const lit of [false, true]) {
-    context.fillStyle = lit ? colors.lit : colors.rest
-    context.globalAlpha = lit ? 1 : 0.4
+  // The column nearest the finger is the handle: biggest and brightest.
+  const kindOf = ({ x }) => {
+    if (Math.abs(x - handle) <= SPACING / 2) return 'handle'
+    return x < handle ? 'lit' : 'rest'
+  }
+  for (const kind of ['rest', 'lit', 'handle']) {
+    const radius = RADIUS[kind]
+    context.fillStyle = colors[kind]
     context.beginPath()
     for (const dot of dots) {
-      if (dot.x <= handle + 1 !== lit) continue
+      if (kindOf(dot) !== kind) continue
       const angle = seconds * dot.pace * (1.2 + heat * 2.4) + dot.phase
-      const x = dot.x + Math.cos(angle) * looseness
-      const y = dot.y + Math.sin(angle * 1.31 + dot.phase) * looseness
-      const closeness = Math.exp(-(((dot.x - handle) / 20) ** 2))
-      const radius = 1.3 + closeness * 2.6
+      const spread = kind === 'handle' ? looseness * 0.35 : looseness
+      const x = dot.x + Math.cos(angle) * spread
+      const y = dot.y + Math.sin(angle * 1.31 + dot.phase) * spread
       context.moveTo(x + radius, y)
       context.arc(x, y, radius, 0, 6.2832)
     }
