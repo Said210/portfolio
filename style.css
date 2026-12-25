@@ -80,6 +80,8 @@ h1 .odd { color: var(--accent); }
 .sampler button:hover { color: var(--accent); }
 .sampler button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 
+.automata { position: fixed; top: 0; left: 0; z-index: -1; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; }
+
 section {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);

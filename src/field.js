@@ -19,6 +19,9 @@ let jolt = 0 // short kick on load and on resample
 let visible = true
 let frame = null
 
+// Shared with the automata behind the page, so both warm up together.
+export const currentHeat = () => heat
+
 const readColors = () => {
   const styles = getComputedStyle(document.documentElement)
   colors = {

@@ -1,3 +1,4 @@
+import { release, startAutomata } from './automata.js'
 import { EDGE, setHeat, shake, startField } from './field.js'
 
 // Each headline slot is a tiny next-phrase distribution: [phrase, weight].
@@ -89,6 +90,9 @@ const resample = () => {
   reading.textContent = temperature.toFixed(1)
   mood.textContent = MOODS.find(([limit]) => temperature < limit)[1]
   setHeat(progress())
+
+  const { left, top, width, height } = field.getBoundingClientRect()
+  release(left + EDGE + progress() * (width - EDGE * 2), top + Math.random() * height)
 }
 
 const setTemperature = (value) => {
@@ -137,3 +141,4 @@ document.documentElement.classList.add('js')
 slider.value = MIN // browsers restore the old position on reload
 form.hidden = false
 startField(field.querySelector('canvas'))
+startAutomata()
