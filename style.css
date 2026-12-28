@@ -79,7 +79,6 @@ h1 .narrow { display: none; }
 h1 .odd { color: var(--accent); }
 
 .sampler { max-width: 560px; margin-top: 32px; }
-.sampler[hidden] { display: none; }
 
 .gauge { display: flex; align-items: baseline; gap: 12px; color: var(--muted); }
 .gauge output { min-width: 1.5em; color: var(--text); font-size: 32px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }

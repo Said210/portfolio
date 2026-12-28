@@ -143,6 +143,5 @@ form.addEventListener('submit', (event) => {
 })
 
 slider.value = MIN // browsers restore the old position on reload
-form.hidden = false
 startField(field.querySelector('canvas'))
 startAutomata()
