@@ -1,4 +1,4 @@
-import { release, startAutomata } from './automata.js'
+import { release, setRule, startAutomata } from './automata.js'
 import { EDGE, setHeat, shake, startField } from './field.js'
 
 // Each headline slot is a tiny next-phrase distribution: [phrase, weight].
@@ -60,11 +60,12 @@ const samplePhrase = (options, temperature) => {
   return Math.max(index, 0)
 }
 
+// [up to this temperature, mood, automata behind the page]
 const MOODS = [
-  [0.7, 'sensible'],
-  [1.4, 'curious'],
-  [FERAL_FROM, 'loose'],
-  [Infinity, 'feral'],
+  [0.7, 'sensible', 'comets'],
+  [1.4, 'curious', 'ripples'],
+  [FERAL_FROM, 'loose', 'spirals'],
+  [Infinity, 'feral', 'swarm'],
 ]
 
 const form = document.querySelector('.sampler')
@@ -88,7 +89,9 @@ const resample = () => {
     slotElements[slot].classList.toggle('odd', isFeral || picked !== 0)
   })
   reading.textContent = temperature.toFixed(1)
-  mood.textContent = MOODS.find(([limit]) => temperature < limit)[1]
+  const [, moodName, ruleName] = MOODS.find(([limit]) => temperature < limit)
+  mood.textContent = moodName
+  setRule(ruleName)
   setHeat(progress())
 
   const { left, top, width, height } = field.getBoundingClientRect()
