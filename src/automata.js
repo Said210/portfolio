@@ -1,143 +1,168 @@
-// Cellular automata behind the page, on the same dot grid as the strip.
-// Every rule works the same way: a resting cell fires when enough neighbours are
-// firing, then fades through a trail before it can fire again. That trail is what
-// makes things travel instead of blinking in place. The temperature picks the rule.
+// The Game of Life behind the page, on the same dot grid as the strip.
+// The temperature sets how fast it runs, which clusters show up and, once it is
+// warm, which of Life's close relatives is in charge.
 import { currentHeat } from './field.js'
-import { reflect, startGlass } from './glass.js'
 
 const CELL = 13
 const FRAME_MS = 33
-const LEVELS = 24 // steps of brightness, each a pre-drawn dot
-const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+const RESTLESS = 160 // cells that sit still this many steps die, so debris never piles up
+
+const cluster = (...lines) => {
+  const live = []
+  lines.forEach((line, y) => [...line].forEach((cell, x) => cell === 'O' && live.push([x, y])))
+  return { live, width: lines[0].length, height: lines.length }
+}
+
+// The same cluster several times, each copy shifted from the last: they travel in formation.
+const convoy = ({ live, width, height }, copies, shiftX, shiftY) => ({
+  live: Array.from({ length: copies }, (_, i) => live.map(([x, y]) => [x + i * shiftX, y + i * shiftY])).flat(),
+  width: width + (copies - 1) * shiftX,
+  height: height + (copies - 1) * shiftY,
+})
+
+const glider = cluster('.O.', '..O', 'OOO')
+const spaceship = cluster('.O..O', 'O....', 'O...O', 'OOOO.')
+const bigSpaceship = cluster('...OO..', '.O....O', 'O......', 'O.....O', 'OOOOOO.')
+const gliders = convoy(glider, 4, 7, 0)
+const spaceships = convoy(spaceship, 3, 3, 8)
+const pulsar = cluster(
+  '..OOO...OOO..', '.............', 'O....O.O....O', 'O....O.O....O', 'O....O.O....O', '..OOO...OOO..', '.............',
+  '..OOO...OOO..', 'O....O.O....O', 'O....O.O....O', 'O....O.O....O', '.............', '..OOO...OOO..',
+)
+const accordion = cluster('OOOOOOOOOO') // unfolds into a pentadecathlon
+const acorn = cluster('.O.....', '...O...', 'OO..OOO') // seven cells that erupt for ages
+const gun = cluster( // fires a glider every 30 steps
+  '........................O...........',
+  '......................O.O...........',
+  '............OO......OO............OO',
+  '...........O...O....OO............OO',
+  'OO........O.....O...OO..............',
+  'OO........O...O.OO....O.O...........',
+  '..........O.....O.......O...........',
+  '...........O...O....................',
+  '............OO......................',
+)
+const replicator = cluster('..OOO', '.O..O', 'O...O', 'O..O.', 'OOO..') // copies itself, in HighLife only
+
+// Neighbour counts that give birth and that keep a cell alive, plus the clusters that
+// turn up whenever fewer than `busy` of the cells are alive.
+const RULES = {
+  life: { birth: [3], survive: [2, 3], busy: 0.022, clusters: [gliders, spaceship, spaceships, pulsar, accordion] },
+  busyLife: { birth: [3], survive: [2, 3], busy: 0.04, clusters: [gun, gliders, spaceships, bigSpaceship, pulsar, acorn] },
+  highLife: { birth: [3, 6], survive: [2, 3], busy: 0.05, clusters: [replicator, replicator, gliders, spaceships] },
+  dryLife: { birth: [3, 7], survive: [2, 3], busy: 0.08, clusters: [acorn, gliders, spaceships, bigSpaceship] },
+}
+let rule = RULES.life
 
 const darkMode = matchMedia('(prefers-color-scheme: dark)')
 const random = (limit) => Math.floor(Math.random() * limit)
+const pick = (list) => list[random(list.length)]
 const mix = (cold, hot, heat) => cold + (hot - cold) * heat
 
 let canvas
 let context
-let ratio = 1
+let width = 0
+let height = 0
 let columns = 0
 let rows = 0
-let cells // 0 rests, 1 fires, anything above is trail
+let cells
 let next
-let glow // eases towards the cell's brightness, so nothing blinks
-let sprites = []
-let generation = 0
+let ages // steps each cell has been alive without a break
+let glow // eases towards alive or dead, so nothing blinks
+let colors = {}
 let lastStep = 0
 let lastFrame = 0
 
-const put = (column, row, state) => {
-  cells[((row + rows) % rows) * columns + ((column + columns) % columns)] = state
+const indexAt = (column, row) => ((row + rows) % rows) * columns + ((column + columns) % columns)
+
+const turnRandomly = ({ live, width, height }) => {
+  const [flipX, flipY, swap] = [0, 0, 0].map(() => Math.random() < 0.5)
+  const turned = live.map(([x, y]) => {
+    const point = [flipX ? width - 1 - x : x, flipY ? height - 1 - y : y]
+    return swap ? point.reverse() : point
+  })
+  return swap ? { live: turned, width: height, height: width } : { live: turned, width, height }
 }
 
-// A front of firing cells with its trail behind it, heading one way.
-const stampFront = (column, row, width) => {
-  const [dx, dy] = DIRECTIONS[random(4)]
-  for (let state = 1; state < rule.states; state++) {
-    for (let side = 0; side < width; side++) {
-      const back = state - 1
-      put(column - dx * back + Math.abs(dy) * side, row - dy * back + Math.abs(dx) * side, state)
-    }
+const stamp = ({ live }, column, row) => {
+  for (const [x, y] of live) cells[indexAt(column + x, row + y)] = 1
+}
+
+const hasRoom = ({ width, height }, column, row) => {
+  for (let y = -2; y < height + 2; y++) {
+    for (let x = -2; x < width + 2; x++) if (cells[indexAt(column + x + columns, row + y + rows)]) return false
+  }
+  return true
+}
+
+// Clusters only keep their shape if they start with empty space around them.
+const addCluster = () => {
+  const shape = turnRandomly(pick(rule.clusters))
+  if (shape.width + 4 > columns || shape.height + 4 > rows) return
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const [column, row] = [random(columns), random(rows)]
+    if (hasRoom(shape, column, row)) return stamp(shape, column, row)
   }
 }
 
-const comet = (column, row) => stampFront(column, row, 2)
-const spark = (column, row) => put(column, row, 1)
-const brokenWave = (column, row) => stampFront(column, row, 14) // both loose ends curl into spirals
-const burst = (column, row) => {
-  for (let i = 0; i < 36; i++) if (Math.random() < 0.4) put(column + (i % 6), row + Math.floor(i / 6), 1)
+const readColors = () => {
+  const styles = getComputedStyle(document.documentElement)
+  colors = { cold: styles.getPropertyValue('--muted'), hot: styles.getPropertyValue('--accent') }
 }
-
-// `busy` is the share of firing cells below which `seed` adds more, with odds `chance` per step.
-// `round` skips the diagonals every other step, which turns square waves into octagons.
-const RULES = {
-  comets: { fires: (n) => n === 2, states: 11, seed: comet, busy: 0.003, chance: 0.6 },
-  ripples: { fires: (n) => n > 0, states: 9, round: true, seed: spark, busy: 0.06, chance: 0.14 },
-  spirals: { fires: (n) => n > 0, states: 9, round: true, seed: brokenWave, busy: 0.05, chance: 0.25 },
-  swarm: { fires: (n) => n === 2, states: 3, seed: burst, busy: 0.05, chance: 0.9 },
-}
-let rule = RULES.comets
-
-const seedAnywhere = () => rule.seed(random(columns), random(rows))
 
 const step = () => {
-  generation++
-  const diagonals = rule.round && generation % 2 ? 0 : 1
-  const isFiring = (index) => (cells[index] === 1 ? 1 : 0)
-  let firing = 0
+  let population = 0
   for (let row = 0; row < rows; row++) {
     const above = ((row || rows) - 1) * columns
     const here = row * columns
     const below = ((row + 1) % rows) * columns
     for (let column = 0; column < columns; column++) {
-      const state = cells[here + column]
-      if (state) {
-        next[here + column] = (state + 1) % rule.states
-        continue
-      }
       const left = (column || columns) - 1
       const right = (column + 1) % columns
-      const straight =
-        isFiring(above + column) + isFiring(below + column) + isFiring(here + left) + isFiring(here + right)
-      const diagonal =
-        isFiring(above + left) + isFiring(above + right) + isFiring(below + left) + isFiring(below + right)
-      const fires = rule.fires(straight + diagonal * diagonals) ? 1 : 0
-      next[here + column] = fires
-      firing += fires
+      const index = here + column
+      const neighbours =
+        cells[above + left] + cells[above + column] + cells[above + right] +
+        cells[here + left] + cells[here + right] +
+        cells[below + left] + cells[below + column] + cells[below + right]
+      const lives = (cells[index] ? rule.survive : rule.birth).includes(neighbours) && ages[index] < RESTLESS
+      next[index] = lives ? 1 : 0
+      ages[index] = lives ? ages[index] + 1 : 0
+      population += next[index]
     }
   }
   ;[cells, next] = [next, cells]
-  if (firing < rule.busy * cells.length && Math.random() < rule.chance) seedAnywhere()
-}
-
-// Heads are big and in the accent color, trails shrink towards the muted one.
-const drawSprites = () => {
-  const styles = getComputedStyle(document.documentElement)
-  const accent = styles.getPropertyValue('--accent')
-  const muted = styles.getPropertyValue('--muted')
-  sprites = Array.from({ length: LEVELS + 1 }, (_, level) => {
-    const brightness = level / LEVELS
-    const sprite = document.createElement('canvas')
-    sprite.width = sprite.height = CELL * ratio
-    const pen = sprite.getContext('2d')
-    pen.scale(ratio, ratio)
-    pen.beginPath()
-    pen.arc(CELL / 2, CELL / 2, 1 + brightness * 2.6, 0, 6.2832)
-    pen.globalAlpha = 0.12 + brightness * 0.68
-    pen.fillStyle = muted
-    pen.fill()
-    pen.globalAlpha = Math.min(1, brightness * 1.5)
-    pen.fillStyle = accent
-    pen.fill()
-    return sprite
-  })
+  if (population < rule.busy * cells.length && Math.random() < 0.3) addCluster()
 }
 
 const layOut = () => {
-  ratio = Math.min(devicePixelRatio || 1, 2)
-  canvas.width = canvas.clientWidth * ratio
-  canvas.height = canvas.clientHeight * ratio
+  const ratio = Math.min(devicePixelRatio || 1, 2)
+  width = canvas.clientWidth
+  height = canvas.clientHeight
+  canvas.width = width * ratio
+  canvas.height = height * ratio
   context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  columns = Math.ceil(canvas.clientWidth / CELL)
-  rows = Math.ceil(canvas.clientHeight / CELL)
+  columns = Math.ceil(width / CELL)
+  rows = Math.ceil(height / CELL)
   cells = new Uint8Array(columns * rows)
   next = new Uint8Array(columns * rows)
+  ages = new Uint8Array(columns * rows)
   glow = new Float32Array(columns * rows)
-  drawSprites()
-  for (let i = 0; i < 60; i++) step() // so the page never opens on an empty grid
+  const clusters = Math.max(3, Math.round(cells.length / 1100))
+  for (let i = 0; i < clusters; i++) addCluster()
 }
 
 const draw = (heat) => {
-  const easing = mix(0.22, 0.4, heat)
-  context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+  const easing = mix(0.16, 0.35, heat)
+  context.clearRect(0, 0, width, height)
+  context.fillStyle = heat > 0.35 ? colors.hot : colors.cold
+  const opacity = mix(0.42, 0.48, heat)
   for (let index = 0; index < cells.length; index++) {
-    const state = cells[index]
-    const brightness = state ? 1 - (state - 1) / (rule.states - 1) : 0
-    glow[index] += (brightness - glow[index]) * easing
-    if (glow[index] < 0.04) continue
-    const sprite = sprites[Math.round(glow[index] * LEVELS)]
-    context.drawImage(sprite, (index % columns) * CELL, Math.floor(index / columns) * CELL, CELL, CELL)
+    glow[index] += (cells[index] - glow[index]) * easing
+    if (glow[index] < 0.03) continue
+    context.globalAlpha = glow[index] * opacity
+    context.beginPath()
+    context.arc((index % columns) * CELL + CELL / 2, Math.floor(index / columns) * CELL + CELL / 2, 2.6, 0, 6.2832)
+    context.fill()
   }
 }
 
@@ -146,28 +171,20 @@ const tick = (time) => {
   if (time - lastFrame < FRAME_MS - 4) return
   lastFrame = time
   const heat = currentHeat()
-  if (time - lastStep > mix(130, 80, heat)) {
+  if (time - lastStep > mix(190, 75, heat)) {
     lastStep = time
     step()
   }
   draw(heat)
-  reflect(canvas, ratio)
 }
 
 export const setRule = (name) => {
-  if (rule === RULES[name]) return
   rule = RULES[name]
-  if (!canvas) return
-  // Whatever was moving stops firing and fades out, or old spirals would never leave.
-  cells.forEach((state, index) => {
-    if (state) cells[index] = Math.min(state + 1, rule.states - 1)
-  })
-  for (let i = 0; i < 3; i++) seedAnywhere()
 }
 
-// Lets something loose at a point on the screen.
+// Lets a glider loose at a point on the screen.
 export const release = (x, y) => {
-  if (canvas) rule.seed(Math.floor(x / CELL), Math.floor(y / CELL))
+  if (canvas) stamp(turnRandomly(glider), Math.floor(x / CELL), Math.floor(y / CELL))
 }
 
 export const startAutomata = () => {
@@ -177,11 +194,11 @@ export const startAutomata = () => {
   canvas.setAttribute('aria-hidden', 'true')
   document.body.prepend(canvas)
   context = canvas.getContext('2d')
+  readColors()
   layOut()
-  startGlass()
-  darkMode.addEventListener('change', drawSprites)
+  darkMode.addEventListener('change', readColors)
   addEventListener('resize', () => {
-    if (Math.ceil(canvas.clientWidth / CELL) !== columns) layOut()
+    if (canvas.clientWidth !== width || canvas.clientHeight !== height) layOut()
   })
   requestAnimationFrame(tick)
 }

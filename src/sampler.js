@@ -60,12 +60,12 @@ const samplePhrase = (options, temperature) => {
   return Math.max(index, 0)
 }
 
-// [up to this temperature, mood, automata behind the page]
+// [up to this temperature, mood, rules for the life behind the page]
 const MOODS = [
-  [0.7, 'sensible', 'comets'],
-  [1.4, 'curious', 'ripples'],
-  [FERAL_FROM, 'loose', 'spirals'],
-  [Infinity, 'feral', 'swarm'],
+  [0.7, 'sensible', 'life'],
+  [1.4, 'curious', 'busyLife'],
+  [FERAL_FROM, 'loose', 'highLife'],
+  [Infinity, 'feral', 'dryLife'],
 ]
 
 const form = document.querySelector('.sampler')
@@ -140,7 +140,6 @@ form.addEventListener('submit', (event) => {
   shake()
 })
 
-document.documentElement.classList.add('js')
 slider.value = MIN // browsers restore the old position on reload
 form.hidden = false
 startField(field.querySelector('canvas'))
