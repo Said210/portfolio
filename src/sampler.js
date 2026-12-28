@@ -1,4 +1,5 @@
 import { release, setRule, startAutomata } from './automata.js'
+import { startDrift } from './drift.js'
 import { EDGE, setHeat, shake, startField } from './field.js'
 
 // Each headline slot is a tiny next-phrase distribution: [phrase, weight].
@@ -143,5 +144,15 @@ form.addEventListener('submit', (event) => {
 })
 
 slider.value = MIN // browsers restore the old position on reload
-startField(field.querySelector('canvas'))
-startAutomata()
+
+// Safari can run this before the stylesheet arrives. The canvases take their size and colours
+// from it, and starting without them left every dot black.
+const whenStyled = (start) => {
+  if (getComputedStyle(document.documentElement).getPropertyValue('--text')) start()
+  else setTimeout(whenStyled, 30, start)
+}
+whenStyled(() => {
+  startField(field.querySelector('canvas'))
+  startAutomata()
+  startDrift()
+})
