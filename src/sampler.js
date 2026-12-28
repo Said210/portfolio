@@ -5,7 +5,9 @@ import { EDGE, setHeat, shake, startField } from './field.js'
 // The first option is the plain answer; higher temperatures flatten the odds.
 const SLOTS = [
   [
-    ['Rails backends', 4],
+    ['products', 4],
+    ['tools for niche problems', 2.2],
+    ['a fix for my trashcan lid', 2],
     ['browser extensions', 2],
     ['drone controllers', 2],
     ['agents monitoring agents', 1.8],
@@ -33,21 +35,21 @@ const FERAL_SLOTS = [
   [
     ['loops reviewing loops', 1],
     ['a 40-agent standup', 1],
-    ['an infinite LGTM loop', 1],
+    ['a rubber duck hotline', 1],
     ['agents that unionized', 1],
     ['self-reviewing reviews', 1],
   ],
   [
     ['AGI in a trench coat', 1],
-    ['vibes-driven dev', 1],
+    ['dashboards for cats', 1],
     ['evals grading evals', 1],
     ['a swarm on espresso', 1],
-    ['tests in prod only', 1],
+    ['a toaster with opinions', 1],
   ],
   [
     ['a possum on call', 1],
     ['a possum with merge rights', 1],
-    ['the possum that ate prod', 1],
+    ['a possum in a tiny hat', 1],
     ['a possum reviewing itself', 1],
     ['one possum, 10x', 1],
   ],
