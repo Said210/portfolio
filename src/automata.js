@@ -2,6 +2,7 @@
 // The temperature sets how fast it runs, which clusters show up and, once it is
 // warm, which of Life's close relatives is in charge.
 import { currentHeat } from './field.js'
+import { HEIGHT as POSSUM_HEIGHT, advancePossum, createPossum, poseOf } from './possum.js'
 
 const CELL = 13
 const FRAME_MS = 33
@@ -50,7 +51,7 @@ const RULES = {
   life: { birth: [3], survive: [2, 3], busy: 0.022, clusters: [gliders, spaceship, spaceships, pulsar, accordion] },
   busyLife: { birth: [3], survive: [2, 3], busy: 0.04, clusters: [gun, gliders, spaceships, bigSpaceship, pulsar, acorn] },
   highLife: { birth: [3, 6], survive: [2, 3], busy: 0.05, clusters: [replicator, replicator, gliders, spaceships] },
-  dryLife: { birth: [3, 7], survive: [2, 3], busy: 0.08, clusters: [acorn, gliders, spaceships, bigSpaceship] },
+  dryLife: { birth: [3, 7], survive: [2, 3], busy: 0.08, clusters: [acorn, gliders, spaceships, bigSpaceship], possum: true },
 }
 let rule = RULES.life
 
@@ -69,6 +70,9 @@ let cells
 let next
 let ages // steps each cell has been alive without a break
 let glow // eases towards alive or dead, so nothing blinks
+let fur // the same easing, for the possum's cells
+let possum = null
+let stepsToPossum = 0
 let colors = {}
 let lastStep = 0
 let lastFrame = 0
@@ -107,7 +111,27 @@ const addCluster = () => {
 
 const readColors = () => {
   const styles = getComputedStyle(document.documentElement)
-  colors = { cold: styles.getPropertyValue('--muted'), hot: styles.getPropertyValue('--accent') }
+  colors = { cold: styles.getPropertyValue('--muted'), hot: styles.getPropertyValue('--accent'), possum: styles.getPropertyValue('--text') }
+}
+
+// The possum walks where there is no text in the way: above the headline or below the strip.
+const possumRow = () => {
+  const edge = (selector, side) => document.querySelector(selector).getBoundingClientRect()[side]
+  const gaps = [[edge('header', 'bottom'), edge('h1', 'top')], [edge('.sampler', 'bottom'), edge('h2', 'top')]]
+  const lanes = gaps
+    .map(([top, bottom]) => Math.round((top + bottom) / 2 / CELL - POSSUM_HEIGHT / 2))
+    .filter((row) => row >= 0 && row + POSSUM_HEIGHT <= innerHeight / CELL)
+  return lanes.length ? pick(lanes) : 2 + random(Math.max(1, rows - POSSUM_HEIGHT - 4))
+}
+
+const stepPossum = () => {
+  if (possum) {
+    const stays = advancePossum(possum, { cells, columns, rows }, (column, row) => stamp(glider, column, row))
+    if (!stays) possum = null
+  } else if (rule.possum && --stepsToPossum < 0) {
+    possum = createPossum(possumRow())
+    stepsToPossum = 60 + random(80)
+  }
 }
 
 const step = () => {
@@ -131,6 +155,7 @@ const step = () => {
     }
   }
   ;[cells, next] = [next, cells]
+  stepPossum()
   if (population < rule.busy * cells.length && Math.random() < 0.3) addCluster()
 }
 
@@ -147,8 +172,34 @@ const layOut = () => {
   next = new Uint8Array(columns * rows)
   ages = new Uint8Array(columns * rows)
   glow = new Float32Array(columns * rows)
+  fur = new Float32Array(columns * rows)
+  possum = null
   const clusters = Math.max(3, Math.round(cells.length / 1100))
   for (let i = 0; i < clusters; i++) addCluster()
+}
+
+const drawCell = (index, radius) => {
+  context.beginPath()
+  context.arc((index % columns) * CELL + CELL / 2, Math.floor(index / columns) * CELL + CELL / 2, radius, 0, 6.2832)
+  context.fill()
+}
+
+const drawPossum = (easing) => {
+  const covered = new Set()
+  if (possum) {
+    for (const [x, y] of poseOf(possum)) {
+      const column = possum.column + x
+      if (column >= 0 && column < columns) covered.add((possum.row + y) * columns + column)
+    }
+  }
+  context.fillStyle = colors.possum
+  const [radius, opacity] = width > 720 ? [4.2, 0.8] : [3.4, 0.6] // the glass blurs more on wide screens
+  for (let index = 0; index < fur.length; index++) {
+    fur[index] += (covered.has(index) - fur[index]) * easing
+    if (fur[index] < 0.03) continue
+    context.globalAlpha = fur[index] * opacity
+    drawCell(index, radius)
+  }
 }
 
 const draw = (heat) => {
@@ -160,10 +211,9 @@ const draw = (heat) => {
     glow[index] += (cells[index] - glow[index]) * easing
     if (glow[index] < 0.03) continue
     context.globalAlpha = glow[index] * opacity
-    context.beginPath()
-    context.arc((index % columns) * CELL + CELL / 2, Math.floor(index / columns) * CELL + CELL / 2, 2.6, 0, 6.2832)
-    context.fill()
+    drawCell(index, 2.6)
   }
+  drawPossum(easing)
 }
 
 const tick = (time) => {

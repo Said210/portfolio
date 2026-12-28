@@ -22,20 +22,8 @@ const duck = drawing(
   '.OOOOOOOOO..',
   '..OOOOOOO...',
 )
-const possumInATinyHat = drawing(
-  '.............OOO.....',
-  '.............OOO.....',
-  '............OOOOO....',
-  '.....................',
-  '............OO.OO....',
-  'O....OOOOO..OOOOOO...',
-  'O..OOOOOOOOOOOO.OOOO.',
-  'OO.OOOOOOOOOOOOOOOOOO',
-  '.OOOOOOOOOOOOOOOO....',
-  '...OOOOOOOOOO........',
-  '...OO.....OO.........',
-)
-const visitorFor = (heat) => (heat > 0.7 ? possumInATinyHat : heat > 0.25 ? duck : spaceship)
+// The hottest visitor, the possum, lives on the board itself (see possum.js).
+const visitorFor = (heat) => (heat > 0.7 ? null : heat > 0.25 ? duck : spaceship)
 
 const between = (low, high) => low + Math.random() * (high - low)
 
@@ -80,6 +68,7 @@ const dot = (x, y, radius) => {
 const drawVisitor = (seconds, elapsed, heat) => {
   if (!visitor && seconds > nextVisit) {
     const shape = visitorFor(heat)
+    if (!shape) return
     visitor = { shape, x: -shape.width, y: between(height * 0.12, height * 0.8) }
   }
   if (!visitor) return
